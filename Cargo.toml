@@ -1,0 +1,25 @@
+[package]
+name = "schrodinger-plugin-qr"
+version = "0.1.0"
+edition = "2021"
+description = "Read QR codes in images, and turn text into QR codes, for Schrödinger"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+schrodinger-plugin-sdk = { git = "https://github.com/georgemandis/schrodinger-plugin-sdk" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+plist = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff", "gif", "bmp", "webp"] }
+qrcode = { version = "0.15", default-features = false }
+# Two readers: each finds codes the other misses. See src/read.rs.
+rxing = { version = "0.9", default-features = false, features = ["qrcode", "decoders", "multi_barcode_readers", "encoding_rs"] }
+rqrr = { version = "0.11", default-features = false }
+
+# Reading runs on every copied image, so the readers are worth optimizing
+# even in test builds.
+[profile.dev.package."*"]
+opt-level = 3

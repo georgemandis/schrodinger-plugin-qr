@@ -1,0 +1,67 @@
+name: Release
+
+# Tests and builds the plugin on each system, and attaches the archives to a
+# release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos-arm64
+          - os: ubuntu-22.04
+            platform: linux-x86_64
+          - os: windows-latest
+            platform: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Test
+        run: cargo test
+
+      - name: Build and stage (macOS)
+        if: runner.os == 'macOS'
+        run: sh scripts/package-macos.sh
+
+      - name: Build and stage (Linux, Windows)
+        if: runner.os != 'macOS'
+        run: |
+          cargo build --release
+          mkdir -p dist/qr/lib
+          cp plugin.json dist/qr/
+          cp "target/release/$(basename "$(jq -r '.entry["${{ matrix.platform }}"]' plugin.json | tr -d '\r')")" dist/qr/lib/
+
+      - name: Archive
+        run: |
+          VERSION=$(jq -r .version plugin.json | tr -d '\r')
+          tar czf "qr-${VERSION}-${{ matrix.platform }}.tar.gz" -C dist/qr .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: "*.tar.gz"
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: "*.tar.gz"
+          generate_release_notes: true

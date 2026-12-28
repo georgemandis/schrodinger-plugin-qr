@@ -1,0 +1,55 @@
+{
+  "id": "qr",
+  "name": "QR Code",
+  "version": "0.1.0",
+  "description": "Paste a copied QR code as the link or text inside it, and copied text as a QR code",
+  "author": "georgemandis",
+  "type": "native",
+  "entry": {
+    "macos-arm64": "lib/libschrodinger_plugin_qr.dylib",
+    "linux-x86_64": "lib/libschrodinger_plugin_qr.so",
+    "windows-x86_64": "lib/schrodinger_plugin_qr.dll"
+  },
+  "platforms": [
+    "macos",
+    "linux",
+    "windows"
+  ],
+  "preview": true,
+  "modes": [
+    {
+      "id": "read",
+      "label": "Text in QR code",
+      "default": true
+    },
+    {
+      "id": "make",
+      "label": "As QR code"
+    }
+  ],
+  "config": {
+    "size": {
+      "type": "select",
+      "default": "1024",
+      "label": "QR code size",
+      "description": "Width of the picture, in pixels, at most. The squares stay a whole number of pixels so the code is sharp.",
+      "options": [
+        "512",
+        "1024",
+        "2048"
+      ]
+    },
+    "correction": {
+      "type": "select",
+      "default": "Medium",
+      "label": "Error correction",
+      "description": "Higher levels survive more damage, or a logo on top, but make a denser code. Lowered automatically when the text would not fit.",
+      "options": [
+        "Low",
+        "Medium",
+        "Quartile",
+        "High"
+      ]
+    }
+  }
+}
